@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}{% from "admin/_m.html" import head with context %}{% block title %}{{ heading }}{% endblock %}
+{% block content %}{{ head(heading, 'Only the title is required. Fill in whatever you have; empty sections are hidden on your site.') }}
+<div class="cols form-cols">
+<form method="post" action="{{ action }}" enctype="multipart/form-data" class="form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <fieldset class="grp card"><legend>1. Basics</legend>
+    <label>Title <span class="req">required</span><input name="title" required maxlength="120" value="{{ pr.title if pr }}"></label>
+    <div class="two">
+      <label>Type <select name="kind">{% for k in types %}<option {% if (pr.kind if pr and pr.kind else 'Project') == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+      <label>Work type <select name="team"><option value="Individual">Individual work</option><option value="Team" {% if pr and pr.team == 'Team' %}selected{% endif %}>Team project</option></select></label></div>
+    {% set yr = pr.year if pr else year_now %}
+    <div class="two"><label>Year <span class="opt">optional</span><input name="year" type="number" min="1990" max="2100" value="{{ yr if yr else '' }}"></label>
+      <label>Card colour <span class="opt">used when there is no screenshot</span><input name="color" type="color" value="{{ pr.color if pr and pr.color else '#0f766e' }}"></label></div>
+    <label class="chk"><input type="checkbox" name="featured" {% if pr and pr.featured %}checked{% endif %}> Show on the home page as a featured project</label>
+  </fieldset>
+  <fieldset class="grp card"><legend>2. Purpose and tools</legend>
+    <label>Purpose <span class="opt">optional</span><textarea name="purpose" rows="4">{{ pr.purpose if pr and pr.purpose }}</textarea>
+      <span class="hint">What problem does it solve, or what was the assignment or lab asking for?</span></label>
+    <label>Tools used <span class="opt">optional, separate with commas</span><input name="stack" placeholder="Python, Flask, SQLite" value="{{ pr.stack if pr }}"></label>
+  </fieldset>
+  <fieldset class="grp card"><legend>3. My contribution</legend>
+    <label>My role <span class="opt">optional</span><input name="role" maxlength="200" placeholder="e.g. Backend developer in a team of 4" value="{{ pr.role if pr and pr.role }}"></label>
+    <label>What I did myself <span class="opt">optional</span><textarea name="contribution" rows="5">{{ pr.contribution if pr and pr.contribution }}</textarea>
+      <span class="hint">For team projects, say clearly which parts were your own work.</span></label>
+  </fieldset>
+  <fieldset class="grp card"><legend>4. Evidence</legend>
+    {% if imgs %}<div><strong>Current screenshots</strong><div class="shots">{% for im in imgs %}<figure><img src="{{ url_for('static', filename='uploads/' ~ im.filename) }}" alt="">
+      <label><input type="checkbox" name="rm_img" value="{{ im.id }}"> Remove</label></figure>{% endfor %}</div></div>{% endif %}
+    <label>Add screenshots <span class="opt">optional, JPG/PNG/WebP, up to 5 MB each</span><input type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple></label>
+    <label>Caption for these screenshots <span class="opt">optional</span><input name="caption" maxlength="150" placeholder="e.g. Final dashboard"></label>
+    <div class="two"><label>Source code link <span class="opt">optional</span><input name="repo_url" type="url" placeholder="https://github.com/..." value="{{ pr.repo_url if pr and pr.repo_url }}"></label>
+      <label>Demo link <span class="opt">optional</span><input name="url" type="url" placeholder="https://" value="{{ pr.url if pr and pr.url }}"></label></div>
+    <label>Documentation link <span class="opt">optional</span><input name="docs_url" type="url" placeholder="https://" value="{{ pr.docs_url if pr and pr.docs_url }}"></label>
+    <label>Documentation file <span class="opt">optional, PDF up to 10 MB</span><input type="file" name="docs_file" accept="application/pdf"></label>
+    {% if editing and editing.docs_file %}<label class="chk"><input type="checkbox" name="rm_docs"> Remove the current PDF</label>{% endif %}
+  </fieldset>
+  <fieldset class="grp card"><legend>5. More details <span class="opt">optional</span></legend>
+    <label>Extra notes <textarea name="description" rows="4">{{ pr.description if pr and pr.description }}</textarea></label></fieldset>
+  <div class="row"><button class="b primary">Save project</button><a class="b" href="{{ url_for('admin_projects') }}">Cancel</a></div>
+</form>
+<aside class="preview"><h2>Card preview</h2><div class="pcard" id="pv"><div class="thumb"><span>Aa</span></div><div class="pbody"><h3>Project title</h3><p>Purpose appears here.</p><ul class="tags"></ul></div></div></aside>
+</div>
+<script>const F=document.querySelector('.form'),E=F.elements,P=document.getElementById('pv');
+function up(){P.querySelector('.thumb').style.setProperty('--c',E.color.value);P.querySelector('.thumb span').textContent=(E.title.value||'Aa').slice(0,2);
+P.querySelector('h3').textContent=E.title.value||'Project title';P.querySelector('p').textContent=(E.purpose.value||'Purpose appears here.').slice(0,130);
+const u=P.querySelector('.tags');u.innerHTML='';E.stack.value.split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{const l=document.createElement('li');l.textContent=s;u.append(l)})}
+F.addEventListener('input',up);up();</script>
+{% endblock %}

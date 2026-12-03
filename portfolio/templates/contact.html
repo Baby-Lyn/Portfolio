@@ -1,0 +1,50 @@
+{% extends "base.html" %} {% block title %}Contact | {{ p.name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div class="wrap">
+    <h1 class="h1s">Contact</h1>
+    <p class="lede">
+      Tell me about your project or role. I reply within two working days.
+    </p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap split">
+    <form method="post" novalidate>
+      <label
+        >Name <input name="name" required maxlength="100" autocomplete="name"
+      /></label>
+      <label
+        >Email
+        <input
+          type="email"
+          name="email"
+          required
+          maxlength="200"
+          autocomplete="email"
+      /></label>
+      <label
+        >Message
+        <textarea name="body" rows="6" required maxlength="3000"></textarea>
+      </label>
+      <div class="trap" aria-hidden="true">
+        <input name="hp_trap" tabindex="-1" autocomplete="off" value="" />
+      </div>
+      <button class="btn" type="submit">Send message</button>
+    </form>
+    <aside class="panel flat">
+      <dl>
+        <dt>Email</dt>
+        <dd>{{ p.email }}</dd>
+        <dt>Based in</dt>
+        <dd>{{ p.location }}</dd>
+        <dt>Elsewhere</dt>
+        <dd>
+          <a href="{{ p.github }}">GitHub</a>,
+          <a href="{{ p.linkedin }}">LinkedIn</a>
+        </dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}

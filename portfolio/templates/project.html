@@ -1,0 +1,47 @@
+{% extends "base.html" %} {% block title %}{{ pr.title }} | {{ p.name }}{%
+endblock %} {% block content %}{% set enriched = pr.purpose or pr.contribution or pr.role or pr.repo_url or pr.docs_url or pr.docs_file or imgs or pr.kind != 'Project' or pr.team == 'Team' %}
+<section class="band" style="background:{{ pr.color }}">
+  <div class="wrap pagehead2">
+    <a class="back" href="{{ url_for('projects') }}">Back to projects</a>
+    <h1 class="h1s">{{ pr.title }}</h1>
+    {% if not pr.purpose %}<p class="lede">{{ pr.summary }}</p>{% endif %}
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap split">
+    <div>
+      {% if pr.purpose %}<h2>Purpose</h2>
+      <p class="prose">{{ pr.purpose }}</p>
+      {% endif %}{% if pr.description %}<h2{% if pr.purpose %} class="gapt"{% endif %}>Overview</h2>
+      <p>{{ pr.description }}</p>
+      {% endif %}{% if pr.contribution or pr.role %}<h2 class="gapt">My contribution</h2>
+      <div class="mine">{% if pr.role %}<p><strong>{{ pr.role }}</strong></p>{% elif pr.team == 'Team' %}<p><strong>Team project</strong></p>{% endif %}{% if pr.contribution %}<p class="prose">{{ pr.contribution }}</p>{% endif %}</div>{% endif %}{% if imgs or pr.repo_url or pr.docs_url or pr.docs_file %}<h2 class="gapt">Evidence</h2>
+      {% if imgs %}<ul class="gallery">{% for im in imgs %}<li><a href="{{ url_for('static', filename='uploads/' ~ im.filename) }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename='uploads/' ~ im.filename) }}" alt="{{ im.caption or pr.title ~ ' screenshot ' ~ loop.index }}" loading="lazy" /></a>{% if im.caption %}<span class="cap">{{ im.caption }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+      <div class="linkrow">{% if pr.repo_url %}<a class="btn" href="{{ pr.repo_url }}" target="_blank" rel="noopener">Source code</a>{% endif %}{% if pr.docs_url %}<a class="btn" href="{{ pr.docs_url }}" target="_blank" rel="noopener">Documentation</a>{% endif %}{% if pr.docs_file %}<a class="btn" href="{{ url_for('static', filename='uploads/' ~ pr.docs_file) }}" target="_blank" rel="noopener">Documentation (PDF)</a>{% endif %}</div>{% endif %}{% if pr.url %}<a class="btn" href="{{ pr.url }}">Visit project</a>{%
+      endif %}
+    </div>
+    <aside class="panel flat">
+      <dl>
+        {% if enriched %}<dt>Type</dt><dd>{{ pr.kind }}</dd><dt>Work</dt><dd>{{ 'Team project' if pr.team == 'Team' else 'Individual' }}</dd>{% endif %}{% if pr.year %}<dt>Year</dt>
+        <dd>{{ pr.year }}</dd>
+        {% endif %}{% if pr.stack %}<dt>Built with</dt>
+        <dd>
+          <ul class="tags">
+            {% for t in pr.stack|tags %}
+            <li>{{ t }}</li>
+            {% endfor %}
+          </ul>
+        </dd>
+      {% endif %}</dl>
+    </aside>
+  </div>
+</section>
+<section class="sec alt">
+  <div class="wrap">
+    <h2>More work</h2>
+    <div class="grid">
+      {% for r in more %}{% include "_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

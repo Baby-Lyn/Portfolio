@@ -1,0 +1,37 @@
+{% extends "base.html" %} {% block title %}Projects | {{ p.name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div class="wrap">
+    <h1 class="h1s">Projects</h1>
+    <p class="lede">Applications I've designed and built.</p>
+    <nav class="filters" aria-label="Filter by technology">
+      <a
+        href="{{ url_for('projects') }}"
+        {%
+        if
+        not
+        tag
+        %}aria-current="true"
+        {%
+        endif
+        %}
+        >All</a
+      >
+      {% for t in tags %}<a
+        href="{{ url_for('projects', tag=t) }}"
+        {% if t == tag %}aria-current="true"{% endif %}
+        >{{ t }}</a
+      >{% endfor %}
+    </nav>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="grid">
+      {% for r in rows %}{% include "_card.html" %}{% else %}
+      <p>No projects use {{ tag }} yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

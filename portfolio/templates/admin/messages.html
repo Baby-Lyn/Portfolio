@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}{% from "admin/_m.html" import btn, head with
+context %}{% block title %}Messages{% endblock %} {% block content %}{% call
+head('Messages', 'Everything sent through your contact form.') %}
+<div class="seg">
+  <a
+    href="{{ url_for('messages') }}"
+    {%
+    if
+    not
+    only
+    %}aria-current="true"
+    {%
+    endif
+    %}
+    >All</a
+  ><a
+    href="{{ url_for('messages', filter='unread') }}"
+    {%
+    if
+    only
+    %}aria-current="true"
+    {%
+    endif
+    %}
+    >Unread</a
+  >
+</div>
+{% endcall %} {% for m in rows %}
+<article class="card msg {{ '' if m.is_read else 'new' }}">
+  <span class="av">{{ m.name|initials }}</span>
+  <div>
+    <header>
+      <b>{{ m.name }}</b>{% if not m.is_read %}<span class="pill new">New</span
+      >{% endif %}<span class="mute">{{ m.created }}</span>
+    </header>
+    <a class="mail" href="mailto:{{ m.email }}?subject=Re: your message"
+      >{{ m.email }}</a
+    >
+    <p>{{ m.body }}</p>
+    <div class="row">
+      <a class="b primary" href="mailto:{{ m.email }}?subject=Re: your message"
+        >Reply</a
+      >
+      {{ btn(url_for('message_action', mid=m.id, action='unread' if m.is_read
+      else 'read'), 'Mark unread' if m.is_read else 'Mark as read') }} {{
+      btn(url_for('message_action', mid=m.id, action='delete'), 'Delete',
+      'danger', 'Delete this message?') }}
+    </div>
+  </div>
+</article>
+{% else %}
+<div class="card empty">
+  <b>{{ 'No unread messages' if only else 'No messages yet' }}</b
+  ><span class="mute">New messages show up here automatically.</span>
+</div>
+{% endfor %}{% endblock %}

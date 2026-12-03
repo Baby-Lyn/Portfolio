@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}{% from "admin/_m.html" import btn, head with
+context %}{% block title %}Projects{% endblock %} {% block content %}{% call
+head('Projects', 'Changes appear on your public site immediately.') %}<a
+  class="b primary"
+  href="{{ url_for('project_new') }}"
+  >Add project</a
+>{% endcall %}
+<div class="card tbl">
+  <table>
+    <tr>
+      <th>Project</th>
+      <th>Year</th>
+      <th>Home page</th>
+      <th></th>
+    </tr>
+    {% for r in rows %}
+    <tr>
+      <td>
+        <span class="sw" style="--c:{{ r.color }}">{{ r.title[:2] }}</span
+        ><span class="ptitle"
+          ><a
+            href="{{ url_for('project', slug=r.slug) }}"
+            target="_blank"
+            rel="noopener"
+            >{{ r.title }}</a
+          ><small class="mute">{{ r.stack }}</small></span
+        >
+      </td>
+      <td>{{ r.year }}</td>
+      <td>
+        {{ btn(url_for('project_feature', pid=r.id), 'Featured' if r.featured
+        else 'Not featured', 'pilltog on' if r.featured else 'pilltog') }}
+      </td>
+      <td>
+        <div class="row end">
+          <a class="b" href="{{ url_for('project_edit', pid=r.id) }}">Edit</a>{{
+          btn(url_for('project_delete', pid=r.id), 'Delete', 'danger', 'Delete
+          this project?') }}
+        </div>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="4" class="mute">No projects yet.</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

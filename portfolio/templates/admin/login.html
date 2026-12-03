@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}{% block title %}Sign in{% endblock %} {% block
+auth %}
+<div class="auth">
+  <form method="post" class="login">
+    <p class="eyebrow">{{ p.name }}</p>
+    <h1>Sign in</h1>
+    <p class="sub">Enter your admin password to continue.</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in
+    msgs %}
+    <p class="flash {{ c }}" role="alert">{{ m }}</p>
+    {% endfor %}{% endwith %}
+    <label
+      >Password<span class="pw"
+        ><input
+          id="pw"
+          type="password"
+          name="password"
+          required
+          autofocus
+          autocomplete="current-password"
+        /><button
+          type="button"
+          class="show"
+          aria-label="Show password"
+          onclick="
+            const i = document.getElementById('pw');
+            const h = i.type == 'password';
+            i.type = h ? 'text' : 'password';
+            this.textContent = h ? 'Hide' : 'Show';
+          "
+        >
+          Show
+        </button></span
+      ></label
+    >
+    <button class="b primary wide">Sign in</button
+    ><a class="back" href="{{ url_for('index') }}">Back to website</a>
+  </form>
+</div>
+{% endblock %}

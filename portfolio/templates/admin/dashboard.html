@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}{% from "admin/_m.html" import head with context
+%}{% block title %}Overview{% endblock %} {% block content %}{% call
+head('Overview', today) %}<a
+  class="b primary"
+  href="{{ url_for('project_new') }}"
+  >Add project</a
+>{% endcall %}
+<div class="stats">
+  <a class="card stat" href="{{ url_for('messages', filter='unread') }}"
+    ><b>{{ unread }}</b><small>Unread messages</small></a
+  >
+  <a class="card stat" href="{{ url_for('admin_projects') }}"
+    ><b>{{ stats.projects }}</b><small>Projects</small></a
+  >
+  <a class="card stat" href="{{ url_for('admin_projects') }}"
+    ><b>{{ stats.featured }}</b><small>Featured on home</small></a
+  >
+  <a class="card stat" href="{{ url_for('content') }}"
+    ><b>{{ stats.skills }}</b><small>Skills listed</small></a
+  >
+</div>
+<div class="cols wide2">
+  <section>
+    <div class="row between">
+      <h2>Latest messages</h2>
+      <a href="{{ url_for('messages') }}">View all</a>
+    </div>
+    {% for m in recent %}<a
+      class="card msg {{ '' if m.is_read else 'new' }}"
+      href="{{ url_for('messages') }}"
+    >
+      <div>
+        <b>{{ m.name }}</b> <span class="mute">{{ m.created }}</span>
+        <p>{{ m.body[:120] }}{{ '…' if m.body|length>120 }}</p>
+      </div></a
+    >
+    {% else %}
+    <div class="card empty">
+      <b>No messages yet</b
+      ><span class="mute"
+        >Messages sent from your Contact page appear here.</span
+      >
+    </div>
+    {% endfor %}
+  </section>
+  <section>
+    <div class="row between"><h2>Quick actions</h2></div>
+    <div class="card actions">
+      <a href="{{ url_for('project_new') }}">Add a project</a>
+      <a href="{{ url_for('admin_projects') }}">Choose featured projects</a>
+      <a href="{{ url_for('content') }}">Edit skills and experiences</a>
+      <a href="{{ url_for('settings') }}">Edit your profile</a>
+      <a href="{{ url_for('index') }}" target="_blank" rel="noopener"
+        >Open your website</a
+      >
+    </div>
+  </section>
+</div>
+{% endblock %}

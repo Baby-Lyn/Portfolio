@@ -1,0 +1,27 @@
+{% macro btn(url, label, cls='', ask='') %}
+<form method="post" action="{{ url }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}" /><button
+    class="b {{ cls }}"
+    {%
+    if
+    ask
+    %}
+    onclick="return confirm('{{ ask }}')"
+    {%
+    endif
+    %}
+  >
+    {{ label }}
+  </button>
+</form>
+{% endmacro %} {% macro head(title, sub='') %}
+<div class="pagehead">
+  <div>
+    <h1>{{ title }}</h1>
+    {% if sub %}
+    <p class="sub">{{ sub }}</p>
+    {% endif %}
+  </div>
+  {{ caller() if caller }}
+</div>
+{% endmacro %}

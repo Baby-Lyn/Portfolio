@@ -1,0 +1,55 @@
+{% extends "base.html" %} {% block content %}
+<section class="band hero">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">{{ p.role }}</p>
+      <h1>{{ p.name }}</h1>
+      <p class="lede">{{ p.tagline }}</p>
+      <a class="btn" href="{{ url_for('projects') }}">View projects</a>
+      <a class="btn ghost" href="{{ url_for('contact') }}">Contact me</a>
+    </div>
+    <aside class="panel" aria-label="Profile summary">
+      <dl>
+        <dt>Status</dt>
+        <dd><span class="dot"></span>{{ p.status }}</dd>
+        <dt>Based in</dt>
+        <dd>{{ p.location }}</dd>
+        <dt>Core stack</dt>
+        <dd>Python, Javascript, Css</dd>
+        <dt>Email</dt>
+        <dd>{{ p.email }}</dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="head">
+      <h2>Featured projects</h2>
+      <a href="{{ url_for('projects') }}">All projects</a>
+    </div>
+    <div class="grid">
+      {% for r in featured %}{% include "_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <h2>What I work with</h2>
+    <div class="chips">
+      {% for s in skills %}<span>{{ s.name }}</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap row">
+    <h2>Have a project in mind?</h2>
+    <a class="btn light" href="{{ url_for('contact') }}"
+      >Start a conversation</a
+    >
+  </div>
+</section>
+{% endblock %}

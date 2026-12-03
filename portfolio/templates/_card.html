@@ -1,0 +1,14 @@
+<a class="card" href="{{ url_for('project', slug=r.slug) }}">
+  <div class="thumb" style="--c:{{ r.color }}">
+    <span>{{ r.title[:2] }}</span>
+  </div>
+  <div class="cbody">
+    <h3>{{ r.title }}</h3>
+    <p>{{ r.summary }}</p>
+    <ul class="tags">
+      {% for t in r.stack|tags %}
+      <li>{{ t }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</a>
