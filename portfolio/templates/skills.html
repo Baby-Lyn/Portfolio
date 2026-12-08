@@ -1,0 +1,41 @@
+{% extends "base.html" %} {% block title %}Skills | {{ p.name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div class="wrap">
+    <h1 class="h1s">Skills</h1>
+    <p class="lede">The languages, tools and practices I use day to day.</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="skillgrid">
+      {% for cat, items in skills|groupby('category') %}
+      {% set cl = (cat or '')|lower %}
+      <article class="skillcard">
+        <header class="skillhead">
+          <span class="skillicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              {% if 'front' in cl %}<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>
+              {% elif 'back' in cl %}<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/>
+              {% elif 'data' in cl %}<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>
+              {% else %}<path d="M14.7 6.3a4 4 0 0 0 5 5L12 20l-5-5 8.7-8.7z"/>{% endif %}
+            </svg>
+          </span>
+          <h2>{{ cat }}</h2>
+        </header>
+        {% for s in items %}
+        <div class="skill">
+          <div class="skilltop"><span>{{ s.name }}</span><span class="pct">{{ s.level }}%</span></div>
+          <div class="meter" role="meter" aria-valuenow="{{ s.level }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ s.name }} proficiency">
+            <i style="width:{{ s.level }}%"></i>
+          </div>
+        </div>
+        {% endfor %}
+      </article>
+      {% else %}
+      <p>Nothing has been added yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

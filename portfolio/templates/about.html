@@ -15,57 +15,29 @@ block content %}
     />{% endif %}
   </div>
 </section>
+{% if p.dedication %}
 <section class="sec">
-  <div class="wrap split">
-    <div>
-      {% if exp %}
-      <h2>Experience</h2>
-      <ol class="timeline">
-        {% for e in exp %}
-        <li>
-          <span class="when">{{ e.period }}</span>
-          <h3>{{ e.role }}</h3>
-          <p class="school">{{ e.company }}</p>
-          <p>{{ e.summary }}</p>
-        </li>
-        {% endfor %}
-      </ol>
-      {% endif %} {% if edu %}
-      <h2 {% if exp %}class="subhead" {% endif %}>Education</h2>
-      <ol class="timeline">
-        {% for e in edu %}
-        <li>
-          <span class="when">{{ e.period }}</span>
-          <h3>{{ e.degree }}</h3>
-          <p class="school">{{ e.school }}</p>
-          {% if e.summary %}
-          <p>{{ e.summary }}</p>
-          {% endif %}
-        </li>
-        {% endfor %}
-      </ol>
-      {% endif %}
-    </div>
-    <div>
-      <h2>Skills</h2>
-      {% for cat, items in skills|groupby('category') %}
-      <h3 class="cat">{{ cat }}</h3>
-      {% for s in items %}
-      <div class="skill">
-        <span>{{ s.name }}</span>
-        <div
-          class="meter"
-          role="meter"
-          aria-valuenow="{{ s.level }}"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-label="{{ s.name }} proficiency"
-        >
-          <i style="width:{{ s.level }}%"></i>
-        </div>
-      </div>
-      {% endfor %} {% endfor %}
-    </div>
+  <div class="wrap">
+    <p class="when">Dedication</p>
+    <p class="dedication">{{ p.dedication }}</p>
   </div>
 </section>
+{% endif %}
+{% if edu %}
+<section class="sec">
+  <div class="wrap">
+    <h2>Education</h2>
+    <ol class="timeline">
+      {% for e in edu %}
+      <li>
+        <span class="when">{{ e.period }}</span>
+        <h3>{{ e.degree }}</h3>
+        <p class="school">{{ e.school }}</p>
+        {% if e.summary %}<p>{{ e.summary }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

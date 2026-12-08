@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}{% from "admin/_m.html" import btn, head with context %}{% block title %}About{% endblock %} {% block content %}{{ head('About','Your About page: the text, a dedication and your education.') }}
+<div class="cols">
+  <section>
+    <h2>About text</h2>
+    <form method="post" action="{{ url_for('about_save') }}" class="card form">
+      <input type="hidden" name="csrf" value="{{ csrf }}" />
+      <label>About (blank line between paragraphs)
+        <textarea name="about" rows="8">{{ p.about_text }}</textarea></label>
+      <label>Dedication <span class="hint">(optional, shown only on the About page)</span>
+        <textarea name="dedication" rows="3">{{ p.dedication }}</textarea></label>
+      <button class="b primary">Save About</button>
+    </form>
+  </section>
+  <section>
+    <h2>Education</h2>
+    <form method="post" action="{{ url_for('content_add', kind='education') }}" class="card form">
+      <input type="hidden" name="csrf" value="{{ csrf }}" />
+      <label>Degree / course <input name="degree" required placeholder="BS in Computer Science" /></label>
+      <label>School <input name="school" required /></label>
+      <label>Period <input name="period" placeholder="2015 – 2019" /></label>
+      <label>Details <textarea name="summary" rows="3"></textarea></label>
+      <button class="b primary">Add education</button>
+    </form>
+    {% for e in edu %}
+    <div class="card msg">
+      <b>{{ e.degree }}, {{ e.school }}</b>
+      <span class="mute">{{ e.period }}</span>
+      <p>{{ e.summary }}</p>
+      {{ btn(url_for('content_delete', kind='education', rid=e.id), 'Remove', 'danger') }}
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

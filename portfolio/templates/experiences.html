@@ -1,0 +1,64 @@
+{% extends "base.html" %} {% block title %}Experiences | {{ p.name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div class="wrap">
+    <h1 class="h1s">Experiences</h1>
+    <p class="lede">The certificates I have earned.</p>
+    {% if certs %}<span class="count">{{ certs|length }} certificate{{ "s" if certs|length != 1 }}</span>{% endif %}
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    {% if certs %}
+    <ul class="certs">
+      {% for c in certs %}
+      {% set f = url_for('static', filename='uploads/' ~ c.filename) %}
+      <li class="cert">
+        {% if c.kind == 'image' %}
+        <a class="cert-view" href="{{ f }}" data-title="{{ c.title }}" aria-label="View certificate: {{ c.title }}">
+          <img src="{{ f }}" alt="Certificate: {{ c.title }}" loading="lazy" />
+        </a>
+        {% else %}
+        <a class="cert-view pdf" href="{{ f }}" target="_blank" rel="noopener" aria-label="Open certificate PDF: {{ c.title }}">
+          <span>PDF</span>
+        </a>
+        {% endif %}
+        <div class="cert-body">
+          <h3>{{ c.title }}</h3>
+          {% if c.issued %}<span class="when">{{ c.issued }}</span>{% endif %}
+          {% if c.description %}<p class="cert-desc">{{ c.description }}</p>{% endif %}
+          <p class="cert-links">
+            <a href="{{ f }}" {% if c.kind == 'image' %}class="cert-open" data-title="{{ c.title }}"{% else %}target="_blank" rel="noopener"{% endif %}>View certificate</a>
+          </p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Nothing has been added yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% if certs %}
+<dialog id="certbox" class="certbox" aria-label="Certificate viewer">
+  <form method="dialog"><button class="certclose" aria-label="Close">Close</button></form>
+  <img id="certimg" alt="" />
+  <p id="certcap"></p>
+</dialog>
+<script>
+  (function () {
+    var box = document.getElementById("certbox");
+    if (!box || !box.showModal) return;
+    var img = document.getElementById("certimg"), cap = document.getElementById("certcap");
+    document.querySelectorAll(".cert-view[data-title], .cert-open").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        img.src = a.getAttribute("href"); img.alt = "Certificate: " + a.dataset.title; cap.textContent = a.dataset.title;
+        box.showModal();
+      });
+    });
+    box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
+  })();
+</script>
+{% endif %}
+{% endblock %}

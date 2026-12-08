@@ -6,7 +6,7 @@
 {% if session.admin %}
 <aside class="side">
 <div class="brand"><b>{{ p.name }}</b><small>Admin</small></div>
-<nav aria-label="Admin">{% for ep, label in [('admin','Overview'),('messages','Messages'),('admin_projects','Projects'),('content','Skills & experiences'),('settings','Settings')] %}
+<nav aria-label="Admin">{% for ep, label in [('admin','Overview'),('messages','Messages'),('admin_projects','Projects'),('admin_about','About'),('content','Experiences'),('admin_skills','Skills'),('settings','Settings')] %}
 <a href="{{ url_for(ep) }}" {% if request.endpoint==ep or (ep=='admin_projects' and request.endpoint in ('project_new','project_edit')) %}aria-current="page"{% endif %}><span>{{ label }}</span>{% if ep=='messages' and unread %}<b class="badge">{{ unread }}</b>{% endif %}</a>{% endfor %}</nav>
 <div class="foot"><a class="vs" href="{{ url_for('index') }}" target="_blank" rel="noopener">View live site</a>
 <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="vs">Sign out</button></form></div></aside>

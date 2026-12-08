@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}{% from "admin/_m.html" import btn, head with context %}{% block title %}Skills{% endblock %} {% block content %}{{ head('Skills','Shown on your Skills page.') }}
+<div class="cols one">
+  <section>
+    <h2>Skills</h2>
+    <form
+      method="post"
+      action="{{ url_for('content_add', kind='skills') }}"
+      class="card form"
+    >
+      <input type="hidden" name="csrf" value="{{ csrf }}" />
+      <div class="two">
+        <label
+          >Category
+          <input name="category" required placeholder="Backend" /></label
+        ><label>Skill <input name="name" required /></label>
+      </div>
+      <label
+        >Level (0–100)
+        <input name="level" type="number" min="0" max="100" value="80" /></label
+      ><button class="b primary">Add skill</button>
+    </form>
+    <table class="card">
+      {% for s in skills %}
+      <tr>
+        <td>{{ s.category }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.level }}%</td>
+        <td>
+          {{ btn(url_for('content_delete', kind='skills', rid=s.id), 'Remove',
+          'danger') }}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

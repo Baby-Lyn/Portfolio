@@ -37,7 +37,10 @@
 
 <section class="sec alt">
   <div class="wrap">
-    <h2>What I work with</h2>
+    <div class="head">
+      <h2>What I work with</h2>
+      <a href="{{ url_for('skills') }}">All skills</a>
+    </div>
     <div class="chips">
       {% for s in skills %}<span>{{ s.name }}</span>{% endfor %}
     </div>

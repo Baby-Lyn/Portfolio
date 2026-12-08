@@ -17,10 +17,6 @@ head('Settings','Your public profile and account security.') }}
       >Email <input type="email" name="email" value="{{ p.email }}"
     /></label>
     <label>Tagline <input name="tagline" value="{{ p.tagline }}" /></label>
-    <label
-      >About (blank line between paragraphs)
-      <textarea name="about" rows="7">{{ p.about_text }}</textarea>
-    </label>
     <div class="two">
       <label>GitHub URL <input name="github" value="{{ p.github }}" /></label
       ><label

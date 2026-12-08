@@ -15,8 +15,11 @@ head('Overview', today) %}<a
   <a class="card stat" href="{{ url_for('admin_projects') }}"
     ><b>{{ stats.featured }}</b><small>Featured on home</small></a
   >
-  <a class="card stat" href="{{ url_for('content') }}"
+  <a class="card stat" href="{{ url_for('admin_skills') }}"
     ><b>{{ stats.skills }}</b><small>Skills listed</small></a
+  >
+  <a class="card stat" href="{{ url_for('content') }}#certificates"
+    ><b>{{ stats.certs }}</b><small>Certificates</small></a
   >
 </div>
 <div class="cols wide2">
@@ -48,7 +51,9 @@ head('Overview', today) %}<a
     <div class="card actions">
       <a href="{{ url_for('project_new') }}">Add a project</a>
       <a href="{{ url_for('admin_projects') }}">Choose featured projects</a>
-      <a href="{{ url_for('content') }}">Edit skills and experiences</a>
+      <a href="{{ url_for('content') }}">Edit experiences and education</a>
+      <a href="{{ url_for('content') }}#certificates">Add a certificate</a>
+      <a href="{{ url_for('admin_skills') }}">Edit skills</a>
       <a href="{{ url_for('settings') }}">Edit your profile</a>
       <a href="{{ url_for('index') }}" target="_blank" rel="noopener"
         >Open your website</a

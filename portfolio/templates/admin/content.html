@@ -1,93 +1,40 @@
-{% extends "admin/base.html" %}{% from "admin/_m.html" import btn, head with
-context %}{% block title %}Skills & experiences{% endblock %} {% block content
-%}{{ head('Skills & experiences','Skills, experience and education shown on your
-About page.') }}
-<div class="cols">
-  <section>
-    <h2>Skills</h2>
+{% extends "admin/base.html" %}{% from "admin/_m.html" import btn, head with context %}{% block title %}Experiences{% endblock %} {% block content
+%}{{ head('Experiences','Upload your certificates. They appear on your Experiences page.') }}
+<div class="cols one">
+  <section id="certificates">
+    <h2>Certificates</h2>
     <form
       method="post"
-      action="{{ url_for('content_add', kind='skills') }}"
+      action="{{ url_for('certificate_add') }}"
+      enctype="multipart/form-data"
       class="card form"
     >
       <input type="hidden" name="csrf" value="{{ csrf }}" />
-      <div class="two">
-        <label
-          >Category
-          <input name="category" required placeholder="Backend" /></label
-        ><label>Skill <input name="name" required /></label>
-      </div>
-      <label
-        >Level (0–100)
-        <input name="level" type="number" min="0" max="100" value="80" /></label
-      ><button class="b primary">Add skill</button>
+      <label>Company name <input name="title" required placeholder="Amazon Web Services" /></label>
+      <label>What we did <span class="hint">(optional)</span>
+        <textarea name="description" rows="3" placeholder="Describe the work you did with this company"></textarea></label>
+      <label>Date <input name="issued" placeholder="March 2024" /></label>
+      <label>Certificate file
+        <input name="file" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" />
+        <span class="hint">JPG, PNG, WebP or PDF, up to 8 MB.</span></label>
+      <button class="b primary">Add certificate</button>
     </form>
-    <table class="card">
-      {% for s in skills %}
-      <tr>
-        <td>{{ s.category }}</td>
-        <td>{{ s.name }}</td>
-        <td>{{ s.level }}%</td>
-        <td>
-          {{ btn(url_for('content_delete', kind='skills', rid=s.id), 'Remove',
-          'danger') }}
-        </td>
-      </tr>
-      {% endfor %}
-    </table>
-  </section>
-  <section>
-    <h2>Experience</h2>
-    <form
-      method="post"
-      action="{{ url_for('content_add', kind='experience') }}"
-      class="card form"
-    >
-      <input type="hidden" name="csrf" value="{{ csrf }}" />
-      <div class="two">
-        <label>Role <input name="role" required /></label
-        ><label>Company <input name="company" required /></label>
+    {% for c in certs %}
+    <div class="card msg cert-row">
+      {% if c.kind == 'image' %}<img class="certthumb" src="{{ url_for('static', filename='uploads/' ~ c.filename) }}" alt="" />
+      {% else %}<span class="certthumb pdf">PDF</span>{% endif %}
+      <div>
+        <b>{{ c.title }}</b>
+        <span class="mute">{{ c.issued }}</span>
+        {% if c.description %}<p>{{ c.description }}</p>{% endif %}
+        <p><a href="{{ url_for('static', filename='uploads/' ~ c.filename) }}" target="_blank" rel="noopener">View file</a></p>
       </div>
-      <label>Period <input name="period" placeholder="2023 – Present" /></label
-      ><label>Summary <textarea name="summary" rows="3"></textarea></label
-      ><button class="b primary">Add experience</button>
-    </form>
-    {% for e in exp %}
-    <div class="card msg">
-      <b>{{ e.role }}, {{ e.company }}</b>
-      <span class="mute">{{ e.period }}</span>
-      <p>{{ e.summary }}</p>
-      {{ btn(url_for('content_delete', kind='experience', rid=e.id), 'Remove',
-      'danger') }}
+      {{ btn(url_for('certificate_delete', cid=c.id), 'Remove', 'danger', 'Remove this certificate?') }}
     </div>
-    {% endfor %}
-    <h2>Education</h2>
-    <form
-      method="post"
-      action="{{ url_for('content_add', kind='education') }}"
-      class="card form"
-    >
-      <input type="hidden" name="csrf" value="{{ csrf }}" />
-      <div class="two">
-        <label
-          >Degree / course
-          <input
-            name="degree"
-            required
-            placeholder="BS in Computer Science" /></label
-        ><label>School <input name="school" required /></label>
-      </div>
-      <label>Period <input name="period" placeholder="2015 – 2019" /></label
-      ><label>Details <textarea name="summary" rows="3"></textarea></label
-      ><button class="b primary">Add education</button>
-    </form>
-    {% for e in edu %}
-    <div class="card msg">
-      <b>{{ e.degree }}, {{ e.school }}</b>
-      <span class="mute">{{ e.period }}</span>
-      <p>{{ e.summary }}</p>
-      {{ btn(url_for('content_delete', kind='education', rid=e.id), 'Remove',
-      'danger') }}
+    {% else %}
+    <div class="card empty">
+      <b>No certificates yet</b>
+      <span class="mute">Upload one above and it appears on your Experiences page.</span>
     </div>
     {% endfor %}
   </section>

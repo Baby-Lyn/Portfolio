@@ -1,5 +1,3 @@
-"""Portfolio: Flask + SQLite.   python app.py -> http://127.0.0.1:5000
-Owner dashboard: /admin  (password is printed in the terminal on first run)."""
 import os, re, secrets, sqlite3, time
 from datetime import timedelta, datetime
 from functools import wraps
@@ -28,7 +26,7 @@ DEFAULT_PROFILE = dict(
     status="Open to new projects", email="alex@example.com",
     tagline="I design and build dependable web applications, from the database to the interface.",
     about="I'm a full-stack developer with five years of experience shipping Python services and fast, accessible interfaces for startups and small teams.\n\nI care about clear requirements, tested code and software that is easy to maintain long after launch.",
-    github="https://github.com/", linkedin="https://linkedin.com/")
+    github="https://github.com/", linkedin="https://linkedin.com/", dedication="")
 PROFILE_FIELDS = list(DEFAULT_PROFILE)
 
 SEED_PROJECTS = [
@@ -68,6 +66,8 @@ CREATE TABLE IF NOT EXISTS education(id INTEGER PRIMARY KEY, degree TEXT, school
 CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, name TEXT, email TEXT, body TEXT,
  created TEXT DEFAULT CURRENT_TIMESTAMP, is_read INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS project_images(id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL, filename TEXT NOT NULL, caption TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS certificates(id INTEGER PRIMARY KEY, title TEXT NOT NULL, issuer TEXT DEFAULT '', issued TEXT DEFAULT '',
+ credential_url TEXT DEFAULT '', filename TEXT NOT NULL, kind TEXT DEFAULT 'image');
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);"""
 
 def db():
@@ -86,6 +86,8 @@ def init_db():
     for col, ddl in NEW_COLS.items():
         if col not in have: c.execute(f"ALTER TABLE projects ADD COLUMN {col} {ddl}")
     try: c.execute("ALTER TABLE messages ADD COLUMN is_read INTEGER DEFAULT 0")  # upgrade older DBs
+    except sqlite3.OperationalError: pass
+    try: c.execute("ALTER TABLE certificates ADD COLUMN description TEXT DEFAULT ''")  # upgrade older DBs
     except sqlite3.OperationalError: pass
     if not c.execute("SELECT 1 FROM projects").fetchone():
         c.executemany("INSERT INTO projects(slug,title,summary,description,stack,year,url,color,featured) VALUES(?,?,?,?,?,?,?,?,?)", SEED_PROJECTS)
@@ -148,9 +150,16 @@ def index():
 @app.route("/about")
 def about():
     return render_template("about.html",
-        exp=db().execute("SELECT * FROM experience ORDER BY id").fetchall(),
-        edu=db().execute("SELECT * FROM education ORDER BY id").fetchall(),
-        skills=db().execute("SELECT * FROM skills ORDER BY id").fetchall())
+        edu=db().execute("SELECT * FROM education ORDER BY id").fetchall())
+
+@app.route("/experiences")
+def experiences():
+    return render_template("experiences.html",
+        certs=db().execute("SELECT * FROM certificates ORDER BY id DESC").fetchall())
+
+@app.route("/skills")
+def skills():
+    return render_template("skills.html", skills=db().execute("SELECT * FROM skills ORDER BY id").fetchall())
 
 @app.route("/projects")
 def projects():
@@ -182,7 +191,7 @@ def contact():
     return render_template("contact.html")
 
 # ---------------- owner dashboard ----------------
-FAILS = {}  # ip -> (failed attempts, locked-until)
+FAILS = {}  
 
 def admin_only(f):
     @wraps(f)
@@ -220,7 +229,7 @@ def admin():
     q = lambda s: db().execute(s).fetchone()[0]
     return render_template("admin/dashboard.html",
         stats=dict(projects=q("SELECT COUNT(*) FROM projects"), featured=q("SELECT COUNT(*) FROM projects WHERE featured=1"),
-                   messages=q("SELECT COUNT(*) FROM messages"), skills=q("SELECT COUNT(*) FROM skills")),
+                   messages=q("SELECT COUNT(*) FROM messages"), skills=q("SELECT COUNT(*) FROM skills"), certs=q("SELECT COUNT(*) FROM certificates")),
         recent=db().execute("SELECT * FROM messages ORDER BY created DESC, id DESC LIMIT 5").fetchall())
 
 @app.route("/admin/messages")
@@ -334,14 +343,32 @@ def project_delete(pid):
 
 KINDS = {"skills": ("category", "name", "level"), "experience": ("role", "company", "period", "summary"),
          "education": ("degree", "school", "period", "summary")}
+BACK = {"skills": "admin_skills", "experience": "content", "education": "admin_about"}
 
 @app.route("/admin/content")
 @admin_only
 def content():
     return render_template("admin/content.html",
-        skills=db().execute("SELECT * FROM skills ORDER BY category, id").fetchall(),
-        exp=db().execute("SELECT * FROM experience ORDER BY id").fetchall(),
+        certs=db().execute("SELECT * FROM certificates ORDER BY id DESC").fetchall())
+
+@app.route("/admin/about")
+@admin_only
+def admin_about():
+    return render_template("admin/about.html",
         edu=db().execute("SELECT * FROM education ORDER BY id").fetchall())
+
+@app.post("/admin/about")
+@admin_only
+def about_save():
+    for k in ("about", "dedication"):
+        db().execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (k, request.form.get(k, "").strip()[:3000]))
+    db().commit(); flash("About page saved.", "ok")
+    return redirect(url_for("admin_about"))
+
+@app.route("/admin/skills")
+@admin_only
+def admin_skills():
+    return render_template("admin/skills.html", skills=db().execute("SELECT * FROM skills ORDER BY category, id").fetchall())
 
 @app.post("/admin/content/<kind>/add")
 @admin_only
@@ -353,20 +380,45 @@ def content_add(kind):
     if not vals[0] or not vals[1]: flash("Fill in the required fields.", "error")
     else:
         db().execute(f"INSERT INTO {kind}({','.join(cols)}) VALUES({','.join('?'*len(cols))})", vals); db().commit(); flash("Added.", "ok")
-    return redirect(url_for("content"))
+    return redirect(url_for(BACK[kind]))
 
 @app.post("/admin/content/<kind>/<int:rid>/delete")
 @admin_only
 def content_delete(kind, rid):
     KINDS.get(kind) or abort(404)
     db().execute(f"DELETE FROM {kind} WHERE id=?", (rid,)); db().commit(); flash("Removed.", "ok")
-    return redirect(url_for("content"))
+    return redirect(url_for(BACK[kind]))
+
+@app.post("/admin/certificates/add")
+@admin_only
+def certificate_add():
+    get = lambda k, n=200: request.form.get(k, "").strip()[:n]
+    title = get("title")
+    fl = request.files.get("file"); data = fl.read() if fl and fl.filename else b""
+    ext = _image_ext(data) or ("pdf" if data[:5] == b"%PDF-" else None)
+    if not title: flash("Give the certificate a title.", "error")
+    elif not data: flash("Choose the certificate file to upload.", "error")
+    elif not ext or len(data) > 8 * 1024 * 1024: flash("Certificate must be a JPG, PNG, WebP or PDF file under 8 MB.", "error")
+    else:
+        db().execute("INSERT INTO certificates(title,description,issued,filename,kind) VALUES(?,?,?,?,?)",
+            (title, get("description", 1000), get("issued", 60), _store("cert", data, ext), "pdf" if ext == "pdf" else "image"))
+        db().commit(); flash("Certificate added. Visitors can now view it on your Experiences page.", "ok")
+    return redirect(url_for("content") + "#certificates")
+
+@app.post("/admin/certificates/<int:cid>/delete")
+@admin_only
+def certificate_delete(cid):
+    row = db().execute("SELECT filename FROM certificates WHERE id=?", (cid,)).fetchone()
+    if row: _rm_upload(row["filename"])
+    db().execute("DELETE FROM certificates WHERE id=?", (cid,)); db().commit(); flash("Certificate removed.", "ok")
+    return redirect(url_for("content") + "#certificates")
 
 @app.route("/admin/settings", methods=["GET", "POST"])
 @admin_only
 def settings():
     if request.method == "POST":
         for k in PROFILE_FIELDS:
+            if k not in request.form: continue  # fields saved on other pages (about, dedication)
             v = request.form.get(k, "").strip()[:3000]
             if k in ("github", "linkedin"): v = safe_url(v)
             db().execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (k, v))

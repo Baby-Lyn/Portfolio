@@ -22,7 +22,7 @@
         <a class="brand" href="{{ url_for('index') }}">{{ p.name }}</a>
         <nav aria-label="Main">
           {% for ep, label in
-          [('index','Home'),('about','About'),('projects','Projects'),('contact','Contact')]
+          [('index','Home'),('about','About'),('experiences','Experiences'),('skills','Skills'),('projects','Projects'),('contact','Contact')]
           %}
           <a
             href="{{ url_for(ep) }}"
